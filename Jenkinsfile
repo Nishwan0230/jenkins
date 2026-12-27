@@ -8,7 +8,7 @@ pipeline {
             steps { checkout scm }
         }
         stage('Build') {
-            steps { sh 'mvn clean package' }
+           steps { bat 'mvn clean package' }
         }
         stage('Archive') {
             steps { archiveArtifacts artifacts: 'target/*.jar', fingerprint: true }

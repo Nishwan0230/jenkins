@@ -19,39 +19,38 @@ pipeline {
         }
 
         stage('Build and Test') {
-    steps {
-        bat 'mvn clean verify'
-    }
-}
+            steps {
+                bat 'mvn clean verify'
+            }
+        }
 
         stage('SonarQube Analysis') {
-    steps {
-        withSonarQubeEnv('SonarQube Cloud') {
-            bat 'mvn sonar:sonar -Dsonar.organization=nishwan0230 -Dsonar.projectKey=nishwan0230'
+            steps {
+                withSonarQubeEnv('SonarQube Cloud') {
+                    bat 'mvn org.sonarsource.scanner.maven:sonar-maven-plugin:5.1.0.4751:sonar -Dsonar.organization=nishwan0230 -Dsonar.projectKey=nishwan0230'
+                }
+            }
         }
-    }
-}
 
         stage('DockerHub Push') {
-    steps {
-        withCredentials([
-            usernamePassword(
-                credentialsId: 'dockerhub-credentials',
-                usernameVariable: 'DOCKERHUB_USERNAME',
-                passwordVariable: 'DOCKERHUB_TOKEN'
-            )
-        ]) {
-            bat 'mvn jib:build'
+            steps {
+                withCredentials([
+                    usernamePassword(
+                        credentialsId: 'dockerhub-credentials',
+                        usernameVariable: 'DOCKERHUB_USERNAME',
+                        passwordVariable: 'DOCKERHUB_TOKEN'
+                    )
+                ]) {
+                    bat 'mvn jib:build'
+                }
+            }
         }
-    }
-}
 
         stage('Archive') {
             steps {
                 archiveArtifacts(
                     artifacts: 'target/*.jar',
-                    fingerprint: true,
-                    allowEmptyArchive: true
+                    fingerprint: true
                 )
             }
         }
@@ -59,15 +58,11 @@ pipeline {
 
     post {
         success {
-            mail to: 'nishwan02096@gmail.com',
-                 subject: "SUCCESS: ${env.JOB_NAME} #${env.BUILD_NUMBER}",
-                 body: "Build passed: ${env.BUILD_URL}"
+            echo 'Pipeline completed successfully!'
         }
 
         failure {
-            mail to: 'nishwan02096@gmail.com',
-                 subject: "FAILED: ${env.JOB_NAME} #${env.BUILD_NUMBER}",
-                 body: "Check the log: ${env.BUILD_URL}console"
+            echo 'Pipeline failed. Check Console Output.'
         }
     }
 }

@@ -19,36 +19,32 @@ pipeline {
         }
 
         stage('Build and Test') {
-            steps {
-                sh 'mvn clean verify'
-            }
-        }
+    steps {
+        bat 'mvn clean verify'
+    }
+}
 
         stage('SonarQube Analysis') {
-            steps {
-                withSonarQubeEnv('SonarQube Cloud') {
-                    sh '''
-                        mvn sonar:sonar \
-                        -Dsonar.organization=nishwan0230 \
-                        -Dsonar.projectKey=nishwan0230
-                    '''
-                }
-            }
+    steps {
+        withSonarQubeEnv('SonarQube Cloud') {
+            bat 'mvn sonar:sonar -Dsonar.organization=nishwan0230 -Dsonar.projectKey=nishwan0230'
         }
+    }
+}
 
         stage('DockerHub Push') {
-            steps {
-                withCredentials([
-                    usernamePassword(
-                        credentialsId: 'dockerhub-credentials',
-                        usernameVariable: 'DOCKERHUB_USERNAME',
-                        passwordVariable: 'DOCKERHUB_TOKEN'
-                    )
-                ]) {
-                    sh 'mvn jib:build'
-                }
-            }
+    steps {
+        withCredentials([
+            usernamePassword(
+                credentialsId: 'dockerhub-credentials',
+                usernameVariable: 'DOCKERHUB_USERNAME',
+                passwordVariable: 'DOCKERHUB_TOKEN'
+            )
+        ]) {
+            bat 'mvn jib:build'
         }
+    }
+}
 
         stage('Archive') {
             steps {
